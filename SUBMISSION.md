@@ -12,7 +12,7 @@ From a debt-desk or primary-issuance perspective, a single command executes four
 1. **Market Validation:** Ingests sovereign zero rates and credit-rating spread curves into an immutable `MarketSnapshot`, rejecting non-monotone tenors or negative-discount arbitrage violations.
 2. **Schedule & Valuation:** Builds exact schedules across `IN_MUMBAI`, `US_NY`, and `TARGET` calendars, computing clean/dirty/accrued prices, YTM, YTW, Z-spread, G-spread, Duration, Convexity, DV01, and 8-point Key-Rate Durations.
 3. **Book-Building Clearing:** Evaluates multi-cohort investor demand for a target issue size (₹650 Cr AA-NCD), solving for clearing price, clearing yield, and price elasticity ($\varepsilon_P$).
-4. **Verification & Reporting:** Runs 21 test suites (10,000+ randomized bonds) plus a 100,000-bond stress benchmark, exporting `results.json` and `valuation_report.html`.
+4. **Verification & Reporting:** Runs 24 test suites (10,000+ randomized bonds, multi-regime curves, out-of-sample CSVs) plus a 100,000-bond stress benchmark, exporting `results.json` and `valuation_report.html`.
 
 **Decision Trade-off:** Built in zero-dependency Java 21 (`BigDecimal` schedule accounting + primitive `double[]` solver kernels) rather than external quant libraries, eliminating dependency drift and JNI overhead while guaranteeing <15s reproducible Docker builds.
 
@@ -31,11 +31,11 @@ Pairs a scriptable CLI (`Main`) with a standalone `valuation_report.html` dashbo
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured on Java 25.0.3 (`--release 21`, 16 hardware threads, warmed JVM, `val-date=2026-12-05`, 100,000 heterogeneous synthetic bonds):
-- **Naive Baseline (`BigDecimal` + Bisection):** 2,263 bonds/s (est. 44,185 ms for 100k)
-- **Optimized Kernel (1 Thread):** 46,760 bonds/s (2,138.6 ms; **20.7x** vs. Naive)
-- **Optimized Parallel (16 Threads):** **217,715 bonds/s** (**459.3 ms**; **96.2x** vs. Naive, **4.66x** scaling)
-- **Single-Bond Latency:** `p50 = 15.30 µs`, `p95 = 59.90 µs`, `p99 = 97.30 µs`, `p99.9 = 163.80 µs`
-- **Memory & Determinism:** 345.43 MB heap delta; 1T vs. 16T SHA-256 identical (`2e317f74da80a023...`); 21/21 tests passed.
+- **Naive Baseline (`BigDecimal` + Bisection):** 2,353 bonds/s (est. 42,507 ms for 100k)
+- **Optimized Kernel (1 Thread):** 49,765 bonds/s (2,009.4 ms; **21.2x** vs. Naive)
+- **Optimized Parallel (16 Threads):** **168,644 bonds/s** (**593.0 ms**; **71.7x** vs. Naive, **3.39x** scaling)
+- **Single-Bond Latency:** `p50 = 17.60 µs`, `p95 = 74.40 µs`, `p99 = 112.50 µs`, `p99.9 = 202.90 µs`
+- **Memory & Determinism:** 1,160.36 MB heap delta; 1T vs. 16T SHA-256 identical (`08419e620d96520e...`); 24/24 tests passed.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Trade-offs:** Allocating per-bond `PreparedFlows` `double[]` buffers trades modest short-lived GC churn for zero boxing in solver loops. Bulk sweeps omit 8-point KRD bumps (`computeRiskMeasures=false`) to maximize throughput.

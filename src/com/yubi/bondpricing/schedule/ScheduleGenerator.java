@@ -24,13 +24,16 @@ public final class ScheduleGenerator {
     public static List<CashFlow> generate(BondSpec spec, int valuationEpochDay, YieldCurve riskFreeCurve) {
         if (spec.bondType() == BondType.ZERO_COUPON) {
             int payDay = spec.calendar().adjust(spec.maturityEpochDay(), spec.businessDayConvention());
+            int freq = spec.effectiveYieldFrequency();
+            int refEnd = spec.maturityEpochDay();
+            int refStart = SerialDate.addMonths(refEnd, -(12 / freq), spec.preserveEom());
             double factor = spec.dayCount().yearFraction(
                     spec.issueEpochDay(), spec.maturityEpochDay(),
-                    spec.issueEpochDay(), spec.maturityEpochDay(), spec.effectiveYieldFrequency());
+                    refStart, refEnd, freq);
             BigDecimal face = MonetaryMath.scaleInternal(spec.faceValue());
             return List.of(new CashFlow(
                     spec.issueEpochDay(), spec.maturityEpochDay(),
-                    spec.issueEpochDay(), spec.maturityEpochDay(),
+                    refStart, refEnd,
                     payDay, BigDecimal.ZERO.setScale(MonetaryMath.INTERNAL_SCALE), face,
                     BigDecimal.ZERO.setScale(MonetaryMath.INTERNAL_SCALE), factor));
         }

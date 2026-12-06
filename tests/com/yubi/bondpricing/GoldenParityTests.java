@@ -4,7 +4,7 @@ import com.yubi.bondpricing.calendar.BusinessDayConvention;
 import com.yubi.bondpricing.calendar.HolidayCalendar;
 import com.yubi.bondpricing.calendar.SerialDate;
 import com.yubi.bondpricing.conventions.DayCountConvention;
-import com.yubi.bondpricing.curve.InterpolationMethod;
+
 import com.yubi.bondpricing.curve.MarketSnapshot;
 import com.yubi.bondpricing.curve.YieldCurve;
 import com.yubi.bondpricing.domain.AmortizationStep;
@@ -13,7 +13,7 @@ import com.yubi.bondpricing.domain.BondType;
 import com.yubi.bondpricing.domain.CashFlow;
 import com.yubi.bondpricing.domain.CreditRating;
 import com.yubi.bondpricing.domain.OptionScheduleEntry;
-import com.yubi.bondpricing.domain.StubType;
+
 import com.yubi.bondpricing.pricing.BondPricer;
 import com.yubi.bondpricing.pricing.PricingResult;
 import com.yubi.bondpricing.schedule.ScheduleGenerator;

@@ -15,6 +15,7 @@ public final class AllTests {
         GoldenParityTests.runAll();
         EdgeCaseTests.runAll();
         InvariantPropertyTests.runAll();
+        GeneralizationTests.runAll();
 
         int exit = TestFramework.finish();
         if (exit != 0) {
